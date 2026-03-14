@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Al Baraka — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--s1:#141414;--s2:#1c1c1c;--s3:#242424;--b1:#2a2a2a;--b2:#363636;--t1:#f0ede6;--t2:#888;--t3:#444;--green:#2ecc8a;--gdim:rgba(46,204,138,.12);--amber:#f5a623;--adim:rgba(245,166,35,.12);--red:#e05252;--rdim:rgba(224,82,82,.12);--blue:#5b9cf6;--bdim:rgba(91,156,246,.12);--mono:'IBM Plex Mono',monospace;--sans:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--t1);font-size:14px;min-height:100vh}
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:210px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--b1)}
+.logo-top{font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.15em;text-transform:uppercase}
+.logo-name{font-size:14px;font-weight:600;margin-top:3px}
+.logo-role{font-size:10px;font-family:var(--mono);color:var(--t3);margin-top:2px}
+.nav{flex:1;padding:10px 0}
+.ns{padding:8px 16px 4px;font-size:9px;font-family:var(--mono);color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:12px;color:var(--t2);transition:all .15s;border-left:2px solid transparent;user-select:none}
+.ni:hover{color:var(--t1);background:var(--s2)}
+.ni.active{color:var(--green);background:var(--gdim);border-left-color:var(--green)}
+.nb{margin-left:auto;background:var(--green);color:#000;font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:8px;min-width:18px;text-align:center}
+.nb-red{background:var(--red);color:#fff}
+.sb-drivers{padding:12px 16px;border-top:1px solid var(--b1)}
+.sd-title{font-size:9px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.dr{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:11px;color:var(--t2)}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-g{background:var(--green)}.dot-a{background:var(--amber)}.dot-x{background:var(--b2)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--s1);flex-shrink:0}
+.topbar-title{font-size:14px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.fb-badge{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:3px;border:1px solid}
+.fb-live{color:var(--green);border-color:rgba(46,204,138,.3);background:var(--gdim)}
+.fb-off{color:var(--red);border-color:rgba(224,82,82,.3);background:var(--rdim)}
+.date-b{font-family:var(--mono);font-size:10px;color:var(--t2);background:var(--s2);padding:3px 8px;border-radius:3px;border:1px solid var(--b1)}
+.content{flex:1;overflow-y:auto;padding:20px}
+.view{display:none}.view.active{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:12px 14px}
+.sl{font-family:var(--mono);font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.sv{font-family:var(--mono);font-size:24px;font-weight:500;margin-top:3px}
+.sv-g{color:var(--green)}.sv-a{color:var(--amber)}.sv-r{color:var(--red)}.sv-b{color:var(--blue)}
+.filters{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.fc{padding:4px 10px;border-radius:3px;font-size:11px;font-family:var(--mono);border:1px solid var(--b1);background:var(--s1);color:var(--t2);cursor:pointer;transition:all .15s}
+.fc:hover{border-color:var(--b2);color:var(--t1)}
+.fc.active{background:var(--gdim);border-color:var(--green);color:var(--green)}
+.fsep{width:1px;height:16px;background:var(--b1)}
+.srch{margin-left:auto;background:var(--s2);border:1px solid var(--b1);border-radius:3px;padding:5px 10px;font-size:12px;color:var(--t1);font-family:var(--sans);width:180px;outline:none}
+.srch:focus{border-color:var(--green)}
+.srch::placeholder{color:var(--t3)}
+.tw{background:var(--s1);border:1px solid var(--b1);border-radius:6px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--b1);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--b1);transition:background .1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--s2)}
+td{padding:10px 12px;font-size:12px;vertical-align:middle}
+.oid{font-family:var(--mono);font-size:11px;color:var(--t2)}
+.ch{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:500;font-family:var(--mono)}
+.ch-app{background:rgba(46,204,138,.12);color:var(--green)}
+.ch-wa{background:rgba(37,211,102,.12);color:#25d366}
+.sp{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-family:var(--mono);font-weight:500;white-space:nowrap}
+.s0{background:var(--s2);color:var(--t2);border:1px solid var(--b2)}
+.s1x{background:var(--bdim);color:var(--blue);border:1px solid rgba(91,156,246,.2)}
+.s2x{background:var(--adim);color:var(--amber);border:1px solid rgba(245,166,35,.2)}
+.s3x{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
+.s4x{background:var(--gdim);color:var(--green);border:1px solid rgba(46,204,138,.2)}
+.s5x{background:var(--rdim);color:var(--red);border:1px solid rgba(224,82,82,.2)}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.mb{background:var(--s1);border:1px solid var(--b2);border-radius:10px;width:500px;max-height:90vh;overflow-y:auto;padding:24px;position:relative}
+.mt{font-size:15px;font-weight:600;margin-bottom:3px}
+.ms{font-size:11px;color:var(--t2);font-family:var(--mono);margin-bottom:20px}
+.fr{margin-bottom:13px}
+.fr label{display:block;font-size:10px;font-family:var(--mono);color:var(--t2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.fr input,.fr select,.fr textarea{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:5px;padding:8px 10px;font-size:12px;font-family:var(--sans);color:var(--t1);outline:none;transition:border-color .15s}
+.fr input:focus,.fr select:focus,.fr textarea:focus{border-color:var(--green)}
+.fr select option{background:var(--s2)}
+.fr textarea{resize:vertical;min-height:60px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ma{display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--b1)}
+.btn{padding:7px 16px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;font-family:var(--sans)}
+.btn-p{background:var(--green);color:#000;border-color:var(--green)}
+.btn-p:hover{opacity:.9}
+.btn-s{background:transparent;color:var(--t2);border-color:var(--b1)}
+.btn-s:hover{border-color:var(--b2);color:var(--t1)}
+.btn-d{background:transparent;color:var(--red);border-color:rgba(224,82,82,.25);margin-left:auto}
+.btn-d:hover{background:var(--rdim)}
+.xb{position:absolute;top:14px;right:14px;background:var(--s2);border:1px solid var(--b1);color:var(--t2);width:26px;height:26px;border-radius:3px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.xb:hover{color:var(--t1)}
+.ds{background:var(--s2);border-radius:5px;padding:10px 12px;margin-bottom:12px}
+.dst{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:8px}
+.dkv{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;font-size:12px;border-bottom:1px solid var(--b1)}
+.dkv:last-child{border-bottom:none}
+.dkv .k{color:var(--t2);flex-shrink:0;margin-right:10px}
+.dkv .v{font-weight:500;text-align:right;max-width:280px;word-break:break-word}
+.sopts{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.sopt{padding:3px 9px;border-radius:12px;font-size:10px;font-family:var(--mono);border:1px solid var(--b1);color:var(--t2);cursor:pointer;transition:all .15s}
+.sopt:hover{color:var(--t1);border-color:var(--b2)}
+.sopt.sel{border-width:2px;font-weight:500}
+.rcard{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:16px}
+.rct{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:12px}
+.rr{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1);font-size:12px}
+.rr:last-child{border-bottom:none}
+.rl{color:var(--t2)}.rv{font-family:var(--mono);font-weight:500}
+.rv-g{color:var(--green)}.rv-r{color:var(--red)}.rv-a{color:var(--amber)}
+.ic{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px}
+.it{padding:2px 7px;border-radius:3px;font-size:9px;font-family:var(--mono);font-weight:500;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.it-OOS{background:var(--rdim);color:var(--red)}
+.it-Delay{background:var(--adim);color:var(--amber)}
+.it-Cancelled{background:var(--s2);color:var(--t2)}
+.it-Other{background:var(--bdim);color:var(--blue)}
+.fab{position:fixed;bottom:24px;right:24px;background:var(--green);color:#000;border:none;border-radius:40px;padding:11px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;gap:7px;box-shadow:0 4px 20px rgba(46,204,138,.25);transition:all .15s;z-index:50}
+.fab:hover{transform:translateY(-2px)}
+.empty{text-align:center;padding:50px 20px;color:var(--t3)}
+.toast{position:fixed;bottom:80px;right:24px;padding:9px 16px;border-radius:6px;font-size:12px;font-family:var(--mono);z-index:300;opacity:0;transform:translateY(6px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:var(--gdim);color:var(--green);border:1px solid rgba(46,204,138,.3)}
+.toast.err{background:var(--rdim);color:var(--red);border:1px solid rgba(224,82,82,.3)}
+.toast.info{background:var(--s1);color:var(--t1);border:1px solid var(--b1)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-top">● Al Baraka OMS</div>
+      <div class="logo-name">Admin Panel</div>
+      <div class="logo-role">Full Access</div>
+    </div>
+    <nav class="nav">
+      <div class="ns">Operations</div>
+      <div class="ni active" onclick="showView('orders',this)">⊞ Orders<span class="nb" id="nb-p">0</span></div>
+      <div class="ni" onclick="showView('issues',this)">⚠ Issues<span class="nb nb-red" id="nb-i">0</span></div>
+      <div class="ns">Reports</div>
+      <div class="ni" onclick="showView('report',this)">↗ Daily Report</div>
+    </nav>
+    <div class="sb-drivers">
+      <div class="sd-title">Drivers</div>
+      <div id="drv-sidebar"></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="vt">All Orders</div>
+      <div class="topbar-right">
+        <div class="fb-badge fb-off" id="fb-b">⬤ Connecting</div>
+        <div class="date-b" id="dt-b"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="view active" id="view-orders">
+        <div class="stats-row" id="stats"></div>
+        <div class="filters">
+          <button class="fc active" onclick="filt('all',this)">All</button>
+          <button class="fc" onclick="filt('Pending',this)">Pending</button>
+          <button class="fc" onclick="filt('Confirmed',this)">Confirmed</button>
+          <button class="fc" onclick="filt('Preparing',this)">Preparing</button>
+          <button class="fc" onclick="filt('Out for Delivery',this)">Delivery</button>
+          <button class="fc" onclick="filt('Delivered',this)">Delivered</button>
+          <button class="fc" onclick="filt('Cancelled',this)">Cancelled</button>
+          <div class="fsep"></div>
+          <button class="fc" onclick="filt('Al Baraka App',this)">📱 App</button>
+          <button class="fc" onclick="filt('WhatsApp',this)">💬 WhatsApp</button>
+          <input class="srch" id="srch" placeholder="Search…" oninput="renderTable()">
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Channel</th><th>Items</th><th>Amount</th><th>Driver</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+          <div class="empty" id="tb-empty" style="display:none">📦 No orders</div>
+        </div>
+      </div>
+
+      <div class="view" id="view-issues">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px">Issue Log</div>
+        <div id="iss-list"></div>
+        <div class="empty" id="iss-empty" style="display:none">✓ No issues</div>
+      </div>
+
+      <div class="view" id="view-report">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div style="font-size:14px;font-weight:600">Daily Report</div>
+          <button class="btn btn-p" onclick="exportCSV()">↓ Export CSV</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px" id="rpt-cards"></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Channel</th><th>Amount</th><th>Driver</th><th>Status</th><th>Issues</th><th>Time</th></tr></thead>
+            <tbody id="rpt-tb"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openNew()">+ New Order</button>
+
+<!-- NEW ORDER -->
+<div class="mo" id="mo-new">
+  <div class="mb">
+    <button class="xb" onclick="closeMo('mo-new')">✕</button>
+    <div class="mt">New Order</div><div class="ms">Add order manually</div>
+    <div class="fg">
+      <div class="fr"><label>Customer Name *</label><input id="fn" placeholder="Ahmed Al Rashidi"></div>
+      <div class="fr"><label>Phone</label><input id="fp" placeholder="+971 5x xxx xxxx"></div>
+    </div>
+    <div class="fg">
+      <div class="fr"><label>Channel</label><select id="fc-sel"><option value="Al Baraka App">Al Baraka App</option><option value="WhatsApp">WhatsApp</option></select></div>
+      <div class="fr"><label>Amount (AED)</label><input type="number" id="fa" placeholder="0.00" min="0" step="0.5"></div>
+    </div>
+    <div class="fr"><label>Items *</label><input id="fi" placeholder="Rice 5kg, Eggs x2, Laban x3…"></div>
+    <div class="fr"><label>Delivery Address *</label><input id="fad" placeholder="Building, Street, Area — Dubai"></div>
+    <div class="fg">
+      <div class="fr"><label>Assign Driver</label>
+        <select id="fd"><option value="">Unassigned</option><option value="faisal">🏍 Faisal</option><option value="ahsan">🏍 Ahsan</option><option value="sherkhan">🚐 Sher Khan</option><option value="farhan">🚐 Farhan</option></select>
+      </div>
+      <div class="fr"><label>Status</label>
+        <select id="fs"><option value="Pending">Pending</option><option value="Confirmed">Confirmed</option></select>
+      </div>
+    </div>
+    <div class="fr"><label>Notes</label><textarea id="fno" placeholder="Special instructions…"></textarea></div>
+    <div class="ma">
+      <button class="btn btn-p" onclick="saveOrder()">Create Order</button>
+      <button class="btn btn-s" onclick="closeMo('mo-new')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL -->
+<div class="mo" id="mo-det">
+  <div class="mb"><div id="det-body"></div></div>
+</div>
+
+<!-- ISSUE -->
+<div class="mo" id="mo-iss">
+  <div class="mb" style="width:400px">
+    <button class="xb" onclick="closeMo('mo-iss')">✕</button>
+    <div class="mt">Log Issue</div><div class="ms" id="iss-ref"></div>
+    <div class="fr"><label>Type</label><select id="it-sel"><option value="OOS">Out of Stock</option><option value="Delay">Delivery Delay</option><option value="Cancelled">Customer Cancelled</option><option value="Other">Other</option></select></div>
+    <div class="fr"><label>Description</label><textarea id="in-txt" placeholder="Describe the issue…"></textarea></div>
+    <div class="ma"><button class="btn btn-p" onclick="saveIssue()">Log Issue</button><button class="btn btn-s" onclick="closeMo('mo-iss')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,onValue,push,remove,update}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const FC={apiKey:"AIzaSyAOSYdEJ_2Vzh-NXkVk-kjvnH236SYFpfY",authDomain:"al-baraka-oms.firebaseapp.com",databaseURL:"https://al-baraka-oms-default-rtdb.europe-west1.firebasedatabase.app",projectId:"al-baraka-oms",storageBucket:"al-baraka-oms.firebasestorage.app",messagingSenderId:"819969960985",appId:"1:819969960985:web:c0d9cb0b442728d061ce88"};
+const app=initializeApp(FC);const db=getDatabase(app);
+window._db=db;window._ref=ref;window._push=push;window._remove=remove;window._update=update;
+const fb=document.getElementById('fb-b');
+onValue(ref(db,'orders'),s=>{
+  fb.className='fb-badge fb-live';fb.textContent='⬤ Live';
+  const r=s.val()||{};
+  window.orders=Object.entries(r).map(([k,v])=>({...v,_key:k})).sort((a,b)=>(b.time||0)-(a.time||0));
+  renderAll();
+},e=>{fb.className='fb-badge fb-off';fb.textContent='⬤ Offline';});
+onValue(ref(db,'issues'),s=>{
+  const r=s.val()||{};
+  window.issues=Object.entries(r).map(([k,v])=>({...v,_key:k})).sort((a,b)=>(b.time||0)-(a.time||0));
+  renderIssues();updateBadges();
+});
+onValue(ref(db,'drivers'),s=>{window.drvLoc=s.val()||{};renderDrvSidebar();});
+</script>
+
+<script>
+window.orders=[];window.issues=[];window.drvLoc={};
+window.curFilter='all';window.selKey=null;
+
+const DRVS={faisal:{name:'Faisal',v:'🏍 Bike 1',c:'#2ecc8a'},ahsan:{name:'Ahsan',v:'🏍 Bike 2',c:'#5b9cf6'},sherkhan:{name:'Sher Khan',v:'🚐 Van 1',c:'#f5a623'},farhan:{name:'Farhan',v:'🚐 Van 2',c:'#a78bfa'}};
+const SC={Pending:'s0',Confirmed:'s1x',Preparing:'s2x','Out for Delivery':'s3x',Delivered:'s4x',Cancelled:'s5x'};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('dt-b').textContent=new Date().toLocaleDateString('en-AE',{weekday:'short',day:'numeric',month:'short'});
+});
+
+function renderAll(){renderStats();renderTable();renderReport();renderDrvSidebar();updateBadges();}
+
+function renderStats(){
+  const o=window.orders;
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sl">Total</div><div class="sv">${o.length}</div></div>
+    <div class="sc"><div class="sl">Pending</div><div class="sv sv-a">${o.filter(x=>x.status==='Pending').length}</div></div>
+    <div class="sc"><div class="sl">Active</div><div class="sv sv-b">${o.filter(x=>['Confirmed','Preparing','Out for Delivery'].includes(x.status)).length}</div></div>
+    <div class="sc"><div class="sl">Delivered</div><div class="sv sv-g">${o.filter(x=>x.status==='Delivered').length}</div></div>
+    <div class="sc"><div class="sl">Cancelled</div><div class="sv sv-r">${o.filter(x=>x.status==='Cancelled').length}</div></div>`;
+}
+
+function renderTable(){
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  let list=[...window.orders];
+  if(window.curFilter!=='all') list=list.filter(o=>o.status===window.curFilter||o.channel===window.curFilter);
+  if(q) list=list.filter(o=>(o.name||'').toLowerCase().includes(q));
+  const tb=document.getElementById('tb');
+  const em=document.getElementById('tb-empty');
+  if(!list.length){tb.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  tb.innerHTML=list.map(o=>`<tr onclick="openDet('${o._key}')">
+    <td class="oid">#${(o.id||o._key.slice(-5)).toUpperCase()}</td>
+    <td><div style="font-weight:500">${esc(o.name)}</div><div style="font-size:10px;color:var(--t3);font-family:var(--mono)">${esc(o.phone||'')}</div></td>
+    <td><span class="ch ${o.channel==='WhatsApp'?'ch-wa':'ch-app'}">${o.channel==='WhatsApp'?'💬':'📱'} ${esc(o.channel)}</span></td>
+    <td style="color:var(--t2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.items||'')}</td>
+    <td style="font-family:var(--mono);font-size:11px">AED ${parseFloat(o.amount||0).toFixed(2)}</td>
+    <td style="font-size:11px">${DRVS[o.driver]?`<span style="color:${DRVS[o.driver].c}">${DRVS[o.driver].name}</span>`:'<span style="color:var(--t3)">—</span>'}</td>
+    <td><span class="sp ${SC[o.status]||'s0'}">${o.status||'Pending'}</span></td>
+    <td style="font-family:var(--mono);font-size:10px;color:var(--t3)">${ft(o.time)}</td>
+  </tr>`).join('');
+}
+
+function filt(f,el){window.curFilter=f;document.querySelectorAll('.fc').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTable();}
+
+function openDet(key){
+  window.selKey=key;
+  const o=window.orders.find(x=>x._key===key);if(!o) return;
+  const d=DRVS[o.driver];
+  const sOpts=['Pending','Confirmed','Preparing','Out for Delivery','Delivered','Cancelled'].map(s=>
+    `<span class="sopt sp ${SC[s]} ${o.status===s?'sel':''}" onclick="setStat('${key}','${s}',this)">${s}</span>`).join('');
+  const dOpts=[['','Unassigned'],...Object.entries(DRVS).map(([k,v])=>[k,v.name])].map(([k,n])=>`<option value="${k}" ${o.driver===k?'selected':''}>${n}</option>`).join('');
+  const mapsUrl=`https://maps.google.com/?q=${encodeURIComponent((o.address||'')+', Dubai')}`;
+  document.getElementById('det-body').innerHTML=`
+    <button class="xb" onclick="closeMo('mo-det')">✕</button>
+    <div class="mt">#${(o.id||key.slice(-5)).toUpperCase()}</div>
+    <div class="ms">${esc(o.channel)} · ${ft(o.time)}</div>
+    <div class="ds"><div class="dst">Customer</div>
+      <div class="dkv"><span class="k">Name</span><span class="v">${esc(o.name)}</span></div>
+      <div class="dkv"><span class="k">Phone</span><span class="v">${esc(o.phone||'—')}</span></div>
+      <div class="dkv"><span class="k">Address</span><span class="v">${esc(o.address||'—')} <a href="${mapsUrl}" target="_blank" style="color:var(--blue);font-size:10px;margin-left:4px">🗺 Maps</a></span></div>
+    </div>
+    <div class="ds"><div class="dst">Order</div>
+      <div class="dkv"><span class="k">Items</span><span class="v">${esc(o.items||'')}</span></div>
+      <div class="dkv"><span class="k">Amount</span><span class="v" style="color:var(--green)">AED ${parseFloat(o.amount||0).toFixed(2)}</span></div>
+      ${o.notes?`<div class="dkv"><span class="k">Notes</span><span class="v">${esc(o.notes)}</span></div>`:''}
+    </div>
+    <div class="ds"><div class="dst">Status</div><div class="sopts">${sOpts}</div></div>
+    <div class="ds"><div class="dst">Driver</div>
+      <select onchange="setDrv('${key}',this.value)" style="width:100%;background:var(--bg);border:1px solid var(--b1);border-radius:5px;padding:7px 10px;font-size:12px;color:var(--t1);font-family:var(--sans)">${dOpts}</select>
+    </div>
+    <div class="ma">
+      <button class="btn btn-s" onclick="openIss('${key}')">⚠ Log Issue</button>
+      <button class="btn btn-d" onclick="delOrder('${key}')">Delete</button>
+      <button class="btn btn-p" onclick="closeMo('mo-det')" style="margin-left:auto">Done</button>
+    </div>`;
+  openMo('mo-det');
+}
+
+function setStat(key,st,el){
+  if(!window._db) return;
+  window._update(window._ref(window._db,`orders/${key}`),{status:st});
+  document.querySelectorAll('.sopt').forEach(s=>{s.classList.remove('sel');s.style.borderWidth='1px';});
+  el.classList.add('sel');el.style.borderWidth='2px';
+  toast('Status updated','ok');
+}
+
+function setDrv(key,drv){
+  if(!window._db) return;
+  window._update(window._ref(window._db,`orders/${key}`),{driver:drv});
+  toast('Driver assigned','ok');
+}
+
+function delOrder(key){
+  if(!confirm('Delete this order?')) return;
+  if(!window._db) return;
+  window._remove(window._ref(window._db,`orders/${key}`));
+  closeMo('mo-det');toast('Deleted','info');
+}
+
+function openNew(){
+  ['fn','fp','fa','fi','fad','fno'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fc-sel').value='Al Baraka App';
+  document.getElementById('fd').value='';
+  document.getElementById('fs').value='Pending';
+  openMo('mo-new');
+}
+
+function saveOrder(){
+  const name=document.getElementById('fn').value.trim();
+  const items=document.getElementById('fi').value.trim();
+  const address=document.getElementById('fad').value.trim();
+  if(!name||!items||!address){alert('Name, items and address are required.');return;}
+  const order={
+    id:'AB'+Date.now().toString(36).toUpperCase().slice(-5),
+    name,items,address,
+    phone:document.getElementById('fp').value.trim(),
+    channel:document.getElementById('fc-sel').value,
+    amount:parseFloat(document.getElementById('fa').value||0),
+    driver:document.getElementById('fd').value,
+    status:document.getElementById('fs').value,
+    notes:document.getElementById('fno').value.trim(),
+    time:Date.now(),issueCount:0
+  };
+  if(window._db){window._push(window._ref(window._db,'orders'),order);toast('Order created ✓','ok');}
+  closeMo('mo-new');
+}
+
+function openIss(key){
+  window.selKey=key;
+  const o=window.orders.find(x=>x._key===key);
+  document.getElementById('iss-ref').textContent=o?`${o.name} — #${(o.id||key.slice(-5)).toUpperCase()}`:'';
+  document.getElementById('it-sel').value='OOS';
+  document.getElementById('in-txt').value='';
+  closeMo('mo-det');openMo('mo-iss');
+}
+
+function saveIssue(){
+  const note=document.getElementById('in-txt').value.trim();
+  if(!note){alert('Please describe the issue.');return;}
+  const key=window.selKey;
+  const o=window.orders.find(x=>x._key===key);
+  if(!window._db) return;
+  window._push(window._ref(window._db,'issues'),{
+    orderId:key,orderName:o?.name||'',
+    orderRef:(o?.id||key.slice(-5)).toUpperCase(),
+    type:document.getElementById('it-sel').value,
+    note,time:Date.now()
+  });
+  window._update(window._ref(window._db,`orders/${key}`),{issueCount:(o?.issueCount||0)+1});
+  toast('Issue logged','ok');closeMo('mo-iss');
+}
+
+function renderIssues(){
+  const el=document.getElementById('iss-list');
+  const em=document.getElementById('iss-empty');
+  if(!window.issues.length){el.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  el.innerHTML=window.issues.map(i=>`<div class="ic">
+    <span class="it it-${i.type}">${i.type}</span>
+    <div><div style="font-family:var(--mono);font-size:10px;color:var(--t3);margin-bottom:2px">#${i.orderRef||'—'} · ${esc(i.orderName)}</div>
+    <div style="font-size:12px">${esc(i.note)}</div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:3px">${ft(i.time)}</div></div>
+  </div>`).join('');
+}
+
+function renderReport(){
+  const o=window.orders;
+  const del=o.filter(x=>x.status==='Delivered');
+  const rev=del.reduce((s,x)=>s+parseFloat(x.amount||0),0);
+  const rate=o.length?Math.round(del.length/o.length*100):0;
+  document.getElementById('rpt-cards').innerHTML=`
+    <div class="rcard"><div class="rct">Orders</div>
+      <div class="rr"><span class="rl">Total</span><span class="rv">${o.length}</span></div>
+      <div class="rr"><span class="rl">App</span><span class="rv">${o.filter(x=>x.channel==='Al Baraka App').length}</span></div>
+      <div class="rr"><span class="rl">WhatsApp</span><span class="rv">${o.filter(x=>x.channel==='WhatsApp').length}</span></div>
+      <div class="rr"><span class="rl">Delivered</span><span class="rv rv-g">${del.length}</span></div>
+      <div class="rr"><span class="rl">Cancelled</span><span class="rv rv-r">${o.filter(x=>x.status==='Cancelled').length}</span></div>
+      <div class="rr"><span class="rl">Delivery Rate</span><span class="rv ${rate>=80?'rv-g':'rv-a'}">${rate}%</span></div>
+    </div>
+    <div class="rcard"><div class="rct">Performance</div>
+      <div class="rr"><span class="rl">Revenue</span><span class="rv rv-g">AED ${rev.toFixed(2)}</span></div>
+      <div class="rr"><span class="rl">Issues</span><span class="rv ${window.issues.length?'rv-r':'rv-g'}">${window.issues.length}</span></div>
+      <div class="rr"><span class="rl">OOS</span><span class="rv">${window.issues.filter(i=>i.type==='OOS').length}</span></div>
+      <div class="rr"><span class="rl">Delays</span><span class="rv">${window.issues.filter(i=>i.type==='Delay').length}</span></div>
+    </div>`;
+  document.getElementById('rpt-tb').innerHTML=[...o].sort((a,b)=>(b.time||0)-(a.time||0)).map(x=>`<tr>
+    <td class="oid">#${(x.id||x._key?.slice(-5)||'').toUpperCase()}</td>
+    <td>${esc(x.name)}</td>
+    <td><span class="ch ${x.channel==='WhatsApp'?'ch-wa':'ch-app'}">${x.channel==='WhatsApp'?'💬':'📱'} ${esc(x.channel)}</span></td>
+    <td style="font-family:var(--mono);font-size:11px">AED ${parseFloat(x.amount||0).toFixed(2)}</td>
+    <td style="font-size:11px">${DRVS[x.driver]?.name||'—'}</td>
+    <td><span class="sp ${SC[x.status]||'s0'}">${x.status}</span></td>
+    <td>${x.issueCount?`<span style="color:var(--red);font-size:11px">⚠ ${x.issueCount}</span>`:'—'}</td>
+    <td style="font-family:var(--mono);font-size:10px;color:var(--t3)">${ft(x.time)}</td>
+  </tr>`).join('');
+}
+
+function exportCSV(){
+  const rows=[['ID','Customer','Phone','Channel','Items','Amount','Driver','Status','Issues','Address','Time']];
+  window.orders.forEach(o=>rows.push([(o.id||o._key?.slice(-5)||'').toUpperCase(),o.name,o.phone,o.channel,o.items,parseFloat(o.amount||0).toFixed(2),DRVS[o.driver]?.name||'',o.status,o.issueCount||0,o.address,ft(o.time)]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='albarak-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('Exported ✓','ok');
+}
+
+function renderDrvSidebar(){
+  document.getElementById('drv-sidebar').innerHTML=Object.entries(DRVS).map(([id,d])=>{
+    const busy=window.orders.some(o=>o.driver===id&&o.status==='Out for Delivery');
+    const online=window.drvLoc[id]?.online;
+    return `<div class="dr"><span class="dot ${busy?'dot-a':online?'dot-g':'dot-x'}"></span>${d.name}<span style="margin-left:auto;font-size:9px;color:var(--t3)">${busy?'Delivering':online?'Online':'Offline'}</span></div>`;
+  }).join('');
+}
+
+function updateBadges(){
+  document.getElementById('nb-p').textContent=window.orders.filter(o=>o.status==='Pending').length;
+  document.getElementById('nb-i').textContent=window.issues.length;
+}
+
+function showView(v,el){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const t={orders:'All Orders',issues:'Issue Log',report:'Daily Report'};
+  document.getElementById('vt').textContent=t[v]||'';
+  if(v==='report') renderReport();
+  if(v==='issues') renderIssues();
+  document.getElementById('fab').style.display=v==='orders'?'flex':'none';
+}
+
+function openMo(id){document.getElementById(id).classList.add('open');}
+function closeMo(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ft(ts){if(!ts)return'—';const d=new Date(typeof ts==='number'?ts:ts);return d.toLocaleTimeString('en-AE',{hour:'2-digit',minute:'2-digit'})+' '+d.toLocaleDateString('en-AE',{day:'numeric',month:'short'});}
+function toast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.className='toast',2600);}
+</script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Al Baraka — Driver</title>
+<style>
+:root{--bg:#0a0a0a;--s1:#141414;--s2:#1c1c1c;--b1:#2a2a2a;--b2:#363636;--t1:#f0ede6;--t2:#888;--t3:#444;--green:#2ecc8a;--gdim:rgba(46,204,138,.15);--amber:#f5a623;--adim:rgba(245,166,35,.15);--red:#e05252;--rdim:rgba(224,82,82,.15);--blue:#5b9cf6;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);background:var(--bg);color:var(--t1);min-height:100vh;max-width:480px;margin:0 auto}
+.scr{display:none;flex-direction:column;min-height:100vh}.scr.on{display:flex}
+/* LOGIN */
+.login-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+.login-logo{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+.login-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--t2);margin-bottom:36px}
+.dbt{width:100%;background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:16px 18px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .15s;-webkit-user-select:none;user-select:none}
+.dbt:active{background:var(--s2);transform:scale(.98)}
+.dav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;border:2px solid}
+.dn{font-size:15px;font-weight:600}.dv{font-size:12px;color:var(--t2);margin-top:1px}
+.darr{margin-left:auto;color:var(--t3);font-size:22px;line-height:1}
+/* HEADER */
+.hdr{background:var(--s1);border-bottom:1px solid var(--b1);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-left .htag{font-size:11px;color:var(--t2)}
+.hdr-left .hname{font-size:16px;font-weight:700}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.online-btn{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--b1);background:var(--s2);color:var(--t2);transition:all .15s;-webkit-user-select:none;user-select:none}
+.online-btn.on{background:var(--gdim);border-color:rgba(46,204,138,.3);color:var(--green)}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex-shrink:0;transition:background .2s}
+.online-dot.on{background:var(--green)}
+.exit-btn{background:transparent;border:1px solid var(--b1);color:var(--t2);padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
+/* CONTENT */
+.app-body{flex:1;overflow-y:auto;padding:16px}
+/* LOC CARD */
+.loc-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:14px;margin-bottom:14px}
+.lc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lc-title{font-size:13px;font-weight:600}
+.lc-status{font-size:10px;padding:3px 8px;border-radius:3px;font-family:monospace}
+.ls-on{background:var(--gdim);color:var(--green)}.ls-off{background:var(--s2);color:var(--t2)}.ls-err{background:var(--rdim);color:var(--red)}
+.lc-coords{font-size:11px;color:var(--t2);font-family:monospace;margin-bottom:10px;min-height:16px}
+.loc-btn{width:100%;padding:11px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .15s;font-family:var(--sans)}
+.loc-btn:active{transform:scale(.97)}
+.lb-start{background:var(--green);color:#000}
+.lb-stop{background:var(--rdim);color:var(--red);border:1px solid rgba(224,82,82,.3)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.pluse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:pulse 1.5s ease-in-out infinite}
+/* ACTIVE ORDER */
+.active-card{background:var(--s1);border:2px solid rgba(46,204,138,.4);border-radius:12px;padding:16px;margin-bottom:14px}
+.ac-tag{display:inline-block;background:var(--gdim);color:var(--green);font-size:10px;padding:3px 8px;border-radius:3px;margin-bottom:10px;font-family:monospace}
+.ac-name{font-size:19px;font-weight:700;margin-bottom:4px}
+.ac-addr{font-size:13px;color:var(--t2);margin-bottom:12px;line-height:1.5}
+.ac-items{background:var(--s2);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.ac-items-lbl{font-size:9px;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:5px}
+.ac-amt{font-size:22px;font-weight:700;color:var(--green);margin-bottom:14px}
+.ac-btns{display:grid;gap:8px}
+.acb{width:100%;padding:14px;border-radius:10px;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:all .15s;font-family:var(--sans)}
+.acb:active{transform:scale(.97)}
+.acb-nav{background:var(--blue);color:#fff}
+.acb-done{background:var(--green);color:#000}
+.acb-issue{background:var(--s2);color:var(--t1);border:1px solid var(--b1)}
+/* ORDERS LIST */
+.sec-title{font-size:10px;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:10px}
+.oi{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:13px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.oi:active{background:var(--s2)}
+.oi-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.oi-id{font-size:11px;font-family:monospace;color:var(--t2)}
+.sp{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-family:monospace;font-weight:500}
+.s0{background:var(--s2);color:var(--t2);border:1px solid var(--b2)}.s1x{background:rgba(91,156,246,.12);color:var(--blue);border:1px solid rgba(91,156,246,.2)}.s2x{background:var(--adim);color:var(--amber);border:1px solid rgba(245,166,35,.2)}.s3x{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
+.oi-name{font-size:15px;font-weight:600;margin-bottom:3px}
+.oi-addr{font-size:12px;color:var(--t2)}
+.oi-footer{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.oi-amt{font-size:13px;font-weight:600;color:var(--green)}
+/* SHEET */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:flex-end}
+.sheet-ov.open{display:flex}
+.sheet{background:var(--s1);border-radius:20px 20px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:18px}
+.sh{width:38px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 18px}
+.st{font-size:17px;font-weight:700;margin-bottom:3px}
+.ss{font-size:12px;color:var(--t2);font-family:monospace;margin-bottom:16px}
+.skv{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--b1);font-size:14px}
+.skv:last-of-type{border-bottom:none}
+.skv .k{color:var(--t2);flex-shrink:0;margin-right:12px}.skv .v{font-weight:500;text-align:right;max-width:230px;word-break:break-word}
+.sbtns{display:grid;gap:8px;margin-top:16px}
+.sab{width:100%;padding:14px;border-radius:12px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.sab:active{transform:scale(.98)}
+.sab-confirm{background:var(--blue);color:#fff}
+.sab-prep{background:var(--amber);color:#000}
+.sab-start{background:var(--amber);color:#000}
+.sab-nav{background:var(--blue);color:#fff}
+.sab-done{background:var(--green);color:#000}
+.sab-issue{background:var(--s2);color:var(--t1);border:1px solid var(--b1)}
+/* ISSUE SHEET */
+.issue-sheet{background:var(--s1);border-radius:20px 20px 0 0;width:100%;padding:18px;position:relative}
+.is-lbl{display:block;font-size:10px;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin-bottom:7px;margin-top:14px}
+.is-sel,.is-ta{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:11px 12px;font-size:14px;color:var(--t1);font-family:var(--sans);outline:none;-webkit-appearance:none}
+.is-ta{resize:none;height:90px}
+.xb2{position:absolute;top:14px;right:14px;background:var(--s2);border:1px solid var(--b1);color:var(--t2);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:9px 16px;font-size:12px;z-index:300;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--gdim);color:var(--green);border-color:rgba(46,204,138,.3)}
+.toast.err{background:var(--rdim);color:var(--red);border-color:rgba(224,82,82,.3)}
+.empty{text-align:center;padding:36px 20px;color:var(--t3)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="scr on" id="scr-login">
+  <div class="login-wrap">
+    <div class="login-logo">● Al Baraka Orders</div>
+    <div class="login-title">Driver App</div>
+    <div class="login-sub">Tap your name to start</div>
+    <div id="drv-btns" style="width:100%"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="scr" id="scr-main">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="htag">Driver</div>
+      <div class="hname" id="hdr-name">—</div>
+    </div>
+    <div class="hdr-right">
+      <div class="online-btn" id="online-btn" onclick="toggleOnline()">
+        <div class="online-dot" id="online-dot"></div>
+        <span id="online-lbl">Go Online</span>
+      </div>
+      <button class="exit-btn" onclick="doLogout()">Exit</button>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="loc-card">
+      <div class="lc-hdr">
+        <span class="lc-title">Location Sharing</span>
+        <span class="lc-status ls-off" id="loc-status">Off</span>
+      </div>
+      <div class="lc-coords" id="loc-coords">—</div>
+      <button class="loc-btn lb-start" id="loc-btn" onclick="toggleLoc()">Start Sharing Location</button>
+    </div>
+    <div id="active-section"></div>
+    <div class="sec-title" id="list-title">My Orders</div>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ORDER SHEET -->
+<div class="sheet-ov" id="sheet-ov" onclick="sheetBg(event)">
+  <div class="sheet"><div class="sh"></div><div id="sheet-body"></div></div>
+</div>
+
+<!-- ISSUE SHEET -->
+<div class="sheet-ov" id="issue-ov" onclick="issueBg(event)">
+  <div class="issue-sheet">
+    <div class="sh"></div>
+    <button class="xb2" onclick="closeIssue()">✕</button>
+    <div style="font-size:17px;font-weight:700;margin-bottom:3px">Report Issue</div>
+    <div style="font-size:12px;color:var(--t2);font-family:monospace" id="iss-ref2"></div>
+    <label class="is-lbl">Issue Type</label>
+    <select class="is-sel" id="is-type">
+      <option value="OOS">Out of Stock</option>
+      <option value="Delay">Delivery Delay</option>
+      <option value="Cancelled">Customer Cancelled</option>
+      <option value="Other">Other</option>
+    </select>
+    <label class="is-lbl">Description</label>
+    <textarea class="is-ta" id="is-note" placeholder="Describe the issue…"></textarea>
+    <button class="sab sab-done" style="margin-top:12px;background:var(--red);color:#fff" onclick="submitIssue()">Submit Issue</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,onValue,push,update}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const FC={apiKey:"AIzaSyAOSYdEJ_2Vzh-NXkVk-kjvnH236SYFpfY",authDomain:"al-baraka-oms.firebaseapp.com",databaseURL:"https://al-baraka-oms-default-rtdb.europe-west1.firebasedatabase.app",projectId:"al-baraka-oms",storageBucket:"al-baraka-oms.firebasestorage.app",messagingSenderId:"819969960985",appId:"1:819969960985:web:c0d9cb0b442728d061ce88"};
+const app=initializeApp(FC);const db=getDatabase(app);
+window._db=db;window._ref=ref;window._push=push;window._update=update;
+window.listenMyOrders=function(driverId,cb){
+  onValue(ref(db,'orders'),s=>{
+    const r=s.val()||{};
+    cb(Object.entries(r).map(([k,v])=>({...v,_key:k})).filter(o=>o.driver===driverId).sort((a,b)=>(b.time||0)-(a.time||0)));
+  });
+};
+</script>
+
+<script>
+const DRVS={faisal:{name:'Faisal',v:'Bike 1',c:'#2ecc8a'},ahsan:{name:'Ahsan',v:'Bike 2',c:'#5b9cf6'},sherkhan:{name:'Sher Khan',v:'Van 1',c:'#f5a623'},farhan:{name:'Farhan',v:'Van 2',c:'#a78bfa'}};
+const SC={Pending:'s0',Confirmed:'s1x',Preparing:'s2x','Out for Delivery':'s3x'};
+let curDriver=null,myOrders=[],isOnline=false,isTracking=false,locInterval=null,issueKey=null;
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem('ab_drv');
+  if(saved&&DRVS[saved]){doLogin(saved);return;}
+  document.getElementById('drv-btns').innerHTML=Object.entries(DRVS).map(([id,d])=>`
+    <button class="dbt" onclick="doLogin('${id}')">
+      <div class="dav" style="background:${d.c}22;border-color:${d.c};color:${d.c}">${d.name[0]}</div>
+      <div><div class="dn">${d.name}</div><div class="dv">${d.v}</div></div>
+      <div class="darr">›</div>
+    </button>`).join('');
+});
+
+function doLogin(id){
+  if(!DRVS[id]) return;
+  curDriver=id;localStorage.setItem('ab_drv',id);
+  document.getElementById('scr-login').classList.remove('on');
+  document.getElementById('scr-main').classList.add('on');
+  document.getElementById('hdr-name').textContent=DRVS[id].name;
+  const wait=setInterval(()=>{
+    if(window.listenMyOrders){clearInterval(wait);
+      window.listenMyOrders(id,orders=>{myOrders=orders;renderOrders();});
+    }
+  },200);
+}
+
+function doLogout(){
+  stopLoc();setOffline();
+  localStorage.removeItem('ab_drv');curDriver=null;isOnline=false;
+  document.getElementById('scr-main').classList.remove('on');
+  document.getElementById('scr-login').classList.add('on');
+  updateOnlineUI();
+}
+
+function toggleOnline(){
+  isOnline=!isOnline;updateOnlineUI();
+  if(isOnline){setDrvData({online:true,lastSeen:Date.now()});toast('You are Online','ok');}
+  else{setOffline();stopLoc();toast('You are Offline','info');}
+}
+
+function setOffline(){if(curDriver&&window._db)window._update(window._ref(window._db,`drivers/${curDriver}`),{online:false});}
+
+function updateOnlineUI(){
+  const btn=document.getElementById('online-btn');
+  const dot=document.getElementById('online-dot');
+  const lbl=document.getElementById('online-lbl');
+  if(isOnline){btn.classList.add('on');dot.classList.add('on');lbl.textContent='Online';}
+  else{btn.classList.remove('on');dot.classList.remove('on');lbl.textContent='Go Online';}
+}
+
+function toggleLoc(){isTracking?stopLoc():startLoc();}
+
+function startLoc(){
+  if(!navigator.geolocation){toast('GPS not available','err');return;}
+  sendLoc();locInterval=setInterval(sendLoc,15000);isTracking=true;
+  document.getElementById('loc-btn').textContent='Stop Sharing';
+  document.getElementById('loc-btn').className='loc-btn lb-stop';
+  document.getElementById('loc-status').innerHTML='<span class="pluse"></span>Live';
+  document.getElementById('loc-status').className='lc-status ls-on';
+}
+
+function stopLoc(){
+  if(locInterval){clearInterval(locInterval);locInterval=null;}
+  isTracking=false;
+  document.getElementById('loc-btn').textContent='Start Sharing Location';
+  document.getElementById('loc-btn').className='loc-btn lb-start';
+  document.getElementById('loc-status').textContent='Off';
+  document.getElementById('loc-status').className='lc-status ls-off';
+  document.getElementById('loc-coords').textContent='—';
+}
+
+function sendLoc(){
+  if(!curDriver||!window._db) return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const{latitude:lat,longitude:lng,accuracy:acc}=pos.coords;
+    setDrvData({lat,lng,accuracy:Math.round(acc),lastSeen:Date.now(),online:true});
+    document.getElementById('loc-coords').textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)} · ±${Math.round(acc)}m`;
+  },err=>{
+    document.getElementById('loc-status').textContent='GPS Error';
+    document.getElementById('loc-status').className='lc-status ls-err';
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+}
+
+function setDrvData(data){if(!window._db||!curDriver) return;window._update(window._ref(window._db,`drivers/${curDriver}`),data);}
+
+function renderOrders(){
+  const active=myOrders.find(o=>o.status==='Out for Delivery');
+  const aSection=document.getElementById('active-section');
+
+  if(active){
+    const mapsUrl=`https://maps.google.com/?q=${encodeURIComponent((active.address||'')+', Dubai')}`;
+    aSection.innerHTML=`<div class="active-card">
+      <div class="ac-tag">🚀 Active Delivery</div>
+      <div class="ac-name">${esc(active.name)}</div>
+      <div class="ac-addr">📍 ${esc(active.address||'No address')}</div>
+      <div class="ac-items"><div class="ac-items-lbl">Items</div>${esc(active.items||'')}</div>
+      <div class="ac-amt">AED ${parseFloat(active.amount||0).toFixed(2)}</div>
+      <div class="ac-btns">
+        <button class="acb acb-nav" onclick="openMaps('${active.address||''}')">🗺 Navigate to Customer</button>
+        <button class="acb acb-done" onclick="markDelivered('${active._key}')">✓ Mark as Delivered</button>
+        <button class="acb acb-issue" onclick="openIssue('${active._key}',event)">⚠ Report Issue</button>
+      </div>
+    </div>`;
+  } else { aSection.innerHTML=''; }
+
+  const pending=myOrders.filter(o=>o.status!=='Out for Delivery'&&o.status!=='Delivered'&&o.status!=='Cancelled');
+  const listEl=document.getElementById('orders-list');
+  document.getElementById('list-title').textContent=pending.length?`Assigned Orders (${pending.length})`:'';
+
+  if(!pending.length){
+    listEl.innerHTML=myOrders.length===0
+      ?'<div class="empty">📭 No orders assigned yet</div>'
+      :active?'':'<div class="empty">✅ All orders done!</div>';
+    return;
+  }
+
+  listEl.innerHTML=pending.map(o=>`<div class="oi" onclick="openSheet('${o._key}')">
+    <div class="oi-hdr"><span class="oi-id">#${(o.id||o._key.slice(-5)).toUpperCase()}</span><span class="sp ${SC[o.status]||'s0'}">${o.status}</span></div>
+    <div class="oi-name">${esc(o.name)}</div>
+    <div class="oi-addr">📍 ${esc(o.address||'No address')}</div>
+    <div class="oi-footer"><span class="oi-amt">AED ${parseFloat(o.amount||0).toFixed(2)}</span><span style="color:var(--t3);font-size:20px">›</span></div>
+  </div>`).join('');
+}
+
+function openSheet(key){
+  const o=myOrders.find(x=>x._key===key);if(!o) return;
+  const mapsUrl=`https://maps.google.com/?q=${encodeURIComponent((o.address||'')+', Dubai')}`;
+  const nextBtn={
+    Pending:`<button class="sab sab-confirm" onclick="advance('${key}','Confirmed')">✓ Confirm Order</button>`,
+    Confirmed:`<button class="sab sab-prep" onclick="advance('${key}','Preparing')">🧺 Start Preparing</button>`,
+    Preparing:`<button class="sab sab-start" onclick="advance('${key}','Out for Delivery')">🏍 Start Delivery</button>`,
+  }[o.status]||'';
+
+  document.getElementById('sheet-body').innerHTML=`
+    <div class="st">${esc(o.name)}</div>
+    <div class="ss">#${(o.id||key.slice(-5)).toUpperCase()} · ${esc(o.channel)}</div>
+    <div class="skv"><span class="k">Address</span><span class="v">${esc(o.address||'—')}</span></div>
+    <div class="skv"><span class="k">Items</span><span class="v">${esc(o.items||'—')}</span></div>
+    <div class="skv"><span class="k">Amount</span><span class="v" style="color:var(--green)">AED ${parseFloat(o.amount||0).toFixed(2)}</span></div>
+    <div class="skv"><span class="k">Phone</span><span class="v">${esc(o.phone||'—')}</span></div>
+    ${o.notes?`<div class="skv"><span class="k">Notes</span><span class="v">${esc(o.notes)}</span></div>`:''}
+    <div class="sbtns">
+      ${nextBtn}
+      <button class="sab sab-nav" onclick="openMaps('${o.address||''}')">🗺 Open in Google Maps</button>
+      <button class="sab sab-issue" onclick="openIssue('${key}',event)">⚠ Report Issue</button>
+    </div>`;
+  document.getElementById('sheet-ov').classList.add('open');
+}
+
+function closeSheet(){document.getElementById('sheet-ov').classList.remove('open');}
+function sheetBg(e){if(e.target===document.getElementById('sheet-ov'))closeSheet();}
+
+function advance(key,status){
+  if(!window._db){toast('Not connected','err');return;}
+  window._update(window._ref(window._db,`orders/${key}`),{status});
+  toast(`→ ${status}`,'ok');closeSheet();
+}
+
+function markDelivered(key){
+  if(!window._db){toast('Not connected','err');return;}
+  window._update(window._ref(window._db,`orders/${key}`),{status:'Delivered',deliveredAt:Date.now()});
+  toast('Delivered ✓','ok');closeSheet();
+}
+
+function openMaps(addr){
+  if(!addr){toast('No address','err');return;}
+  window.open(`https://maps.google.com/?q=${encodeURIComponent(addr+', Dubai')}`,'_blank');
+}
+
+function openIssue(key,e){
+  if(e)e.stopPropagation();
+  issueKey=key;
+  const o=myOrders.find(x=>x._key===key);
+  document.getElementById('iss-ref2').textContent=o?`${o.name} · #${(o.id||key.slice(-5)).toUpperCase()}`:'';
+  document.getElementById('is-type').value='OOS';
+  document.getElementById('is-note').value='';
+  closeSheet();
+  document.getElementById('issue-ov').classList.add('open');
+}
+
+function closeIssue(){document.getElementById('issue-ov').classList.remove('open');}
+function issueBg(e){if(e.target===document.getElementById('issue-ov'))closeIssue();}
+
+function submitIssue(){
+  const note=document.getElementById('is-note').value.trim();
+  if(!note){toast('Please describe the issue','err');return;}
+  if(!window._db){toast('Not connected','err');return;}
+  const o=myOrders.find(x=>x._key===issueKey);
+  window._push(window._ref(window._db,'issues'),{
+    orderId:issueKey,orderName:o?.name||'',
+    orderRef:(o?.id||issueKey?.slice(-5)||'').toUpperCase(),
+    type:document.getElementById('is-type').value,
+    note,time:Date.now(),reportedBy:curDriver
+  });
+  window._update(window._ref(window._db,`orders/${issueKey}`),{issueCount:(o?.issueCount||0)+1});
+  toast('Issue reported ✓','ok');closeIssue();
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.className='toast',2600);}
+</script>
+</body>
+</html>
